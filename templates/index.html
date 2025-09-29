@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="专业的德州扑克智能决策助手，提供实时概率分析和下注建议">
+    <title>德州扑克智能决策助手</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <main class="container">
+        <header>
+            <h1>🎰 德州扑克智能决策助手</h1>
+            <p class="subtitle">输入现场情况，获取专业的概率分析和下注建议</p>
+        </header>
+
+        <section class="section" aria-labelledby="hole-cards-heading">
+            <h2 id="hole-cards-heading">💳 你的手牌 (2张)</h2>
+            <p class="info-text" role="note">💡 点击下方卡牌位置，从弹窗中选择你的牌</p>
+            <div class="card-input-wrapper">
+                <div class="card-display">
+                    <div class="card-slot" id="hole1-display" onclick="openCardPicker('hole1')">
+                        <span class="card-placeholder">点击选择</span>
+                    </div>
+                    <div class="card-slot" id="hole2-display" onclick="openCardPicker('hole2')">
+                        <span class="card-placeholder">点击选择</span>
+                    </div>
+                </div>
+                <input type="hidden" id="hole1" value="" aria-label="手牌1">
+                <input type="hidden" id="hole2" value="" aria-label="手牌2">
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="community-cards-heading">
+            <h2 id="community-cards-heading">🎴 公共牌 (0-5张)</h2>
+            <p class="info-text">💡 点击卡牌位置选择公共牌（可选，根据当前轮次）</p>
+            <div class="card-input-wrapper">
+                <div class="card-display">
+                    <div class="card-slot small" id="comm1-display" onclick="openCardPicker('comm1')">
+                        <span class="card-placeholder">翻牌1</span>
+                    </div>
+                    <div class="card-slot small" id="comm2-display" onclick="openCardPicker('comm2')">
+                        <span class="card-placeholder">翻牌2</span>
+                    </div>
+                    <div class="card-slot small" id="comm3-display" onclick="openCardPicker('comm3')">
+                        <span class="card-placeholder">翻牌3</span>
+                    </div>
+                    <div class="card-slot small" id="comm4-display" onclick="openCardPicker('comm4')">
+                        <span class="card-placeholder">转牌</span>
+                    </div>
+                    <div class="card-slot small" id="comm5-display" onclick="openCardPicker('comm5')">
+                        <span class="card-placeholder">河牌</span>
+                    </div>
+                </div>
+                <input type="hidden" id="comm1" value="" aria-label="翻牌1">
+                <input type="hidden" id="comm2" value="" aria-label="翻牌2">
+                <input type="hidden" id="comm3" value="" aria-label="翻牌3">
+                <input type="hidden" id="comm4" value="" aria-label="转牌">
+                <input type="hidden" id="comm5" value="" aria-label="河牌">
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="game-situation-heading">
+            <h2 id="game-situation-heading">📊 当前局势</h2>
+            <button class="help-btn" onclick="toggleHelp()" type="button" aria-label="显示位置说明" aria-expanded="false" aria-controls="help-panel">❓ 位置说明</button>
+            <div id="help-panel" class="help-panel hidden" role="region" aria-label="位置说明详情">
+                <h3>🎯 位置说明</h3>
+                <article class="help-content">
+                    <div class="help-item">
+                        <strong>🎯 位置详解：</strong>
+                        <ul>
+                            <li><b>UTG (枪口位):</b> Under The Gun，第一个行动，最不利位置⚠️</li>
+                            <li><b>UTG+1/MP (前位/中位):</b> 较早行动，位置一般</li>
+                            <li><b>CO (Cut-Off):</b> 庄家前一位，位置较好👍</li>
+                            <li><b>BTN (庄家):</b> Button，最后行动，最有利位置⭐</li>
+                            <li><b>SB/BB (盲注):</b> 被迫下注，但BB翻牌后最后行动</li>
+                        </ul>
+                    </div>
+                    <div class="help-item">
+                        <strong>📍 牌桌位置（固定顺序，顺时针）：</strong>
+                        <div class="position-diagram">
+                            <p class="position-order">BTN(庄家) → SB(小盲) → BB(大盲) → UTG → UTG+1 → MP → MP+1 → CO → 回到BTN</p>
+                        </div>
+                        <ul>
+                            <li><b>SB和BB位置固定：</b> SB永远在庄家(BTN)左边第一位，BB在第二位</li>
+                            <li><b>UTG固定：</b> BB左边第一位，第一个行动</li>
+                            <li><b>每局庄家顺时针移动一位</b></li>
+                        </ul>
+                    </div>
+                    <div class="help-item">
+                        <strong>💡 位置优势（翻牌前）：</strong>
+                        <p class="advantage-order">
+                            <span class="worst">❌ UTG（最差）</span> →
+                            <span class="bad">UTG+1</span> →
+                            <span class="medium">MP</span> →
+                            <span class="good">CO</span> →
+                            <span class="best">✅ BTN（最好）</span>
+                        </p>
+                        <p>📌 <b>翻牌后:</b> BB最后行动（最好），SB第一个行动（最差）</p>
+                    </div>
+                    <div class="help-item">
+                        <strong>💡 为什么位置重要？</strong>
+                        <p>位置越靠后，能看到越多对手的行动，可以做出更明智的决策。后位可以用更多的牌加注和跟注。</p>
+                    </div>
+                </article>
+            </div>
+            <div class="settings-grid">
+                <div class="input-group">
+                    <label for="opponents">对手数量</label>
+                    <input type="number" id="opponents" value="6" min="2" max="9" aria-describedby="opponents-hint">
+                    <small class="input-hint">总人数 = 你 + 对手数量</small>
+                </div>
+                <div class="input-group">
+                    <label for="pot_size">当前底池</label>
+                    <input type="number" id="pot_size" value="100" min="0" step="10" aria-describedby="pot-hint">
+                </div>
+                <div class="input-group">
+                    <label for="call_amount">需要跟注金额</label>
+                    <input type="number" id="call_amount" value="20" min="0" step="5" aria-describedby="call-hint">
+                </div>
+                <div class="input-group">
+                    <label for="current_bet">你已投入</label>
+                    <input type="number" id="current_bet" value="0" min="0" step="5" aria-describedby="current-bet-hint">
+                </div>
+                <div class="input-group">
+                    <label for="your_chips">你的筹码</label>
+                    <input type="number" id="your_chips" value="1000" min="0" step="50" aria-describedby="chips-hint">
+                </div>
+                <div class="input-group">
+                    <label for="street">当前轮次</label>
+                    <select id="street" aria-describedby="street-hint">
+                        <option value="preflop">翻牌前</option>
+                        <option value="flop" selected>翻牌圈</option>
+                        <option value="turn">转牌圈</option>
+                        <option value="river">河牌圈</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="position-selection">
+                <h3>🎯 选择你的位置</h3>
+                <p class="info-text">💡 点击下方位置选择你所在的座位（按照顺时针方向排列）</p>
+                <div class="position-layout" id="position-layout">
+                    <!-- 动态生成的位置布局 -->
+                </div>
+                <input type="hidden" id="position" value="middle">
+                <input type="hidden" id="selected-position-index" value="-1">
+            </div>
+        </section>
+
+        <button id="calculate-btn" class="calculate-btn" type="button" aria-label="计算手牌概率并获取决策建议">🧮 计算并分析</button>
+
+        <section id="results" class="results hidden" aria-live="polite" role="region" aria-labelledby="results-heading">
+            <h2 id="results-heading">📈 分析结果</h2>
+
+            <article class="probability-section">
+                <h3>胜率分析 <span id="calc-method" class="calc-method" role="status"></span></h3>
+                <div class="result-grid">
+                    <div class="result-card win">
+                        <div class="result-label">胜率</div>
+                        <div class="result-value" id="win-prob">-</div>
+                    </div>
+                    <div class="result-card tie">
+                        <div class="result-label">平局率</div>
+                        <div class="result-value" id="tie-prob">-</div>
+                    </div>
+                    <div class="result-card loss">
+                        <div class="result-label">输率</div>
+                        <div class="result-value" id="loss-prob">-</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">当前牌型</div>
+                        <div class="result-value" id="hand-strength">-</div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="action-section">
+                <div class="primary-action" id="primary-action-container" role="status" aria-live="polite">
+                    <h3>🎯 推荐动作</h3>
+                    <div class="action-badge" id="primary-action">-</div>
+                    <div class="risk-badge" id="risk-level">-</div>
+                </div>
+
+                <div class="ev-section" id="ev-section">
+                    <div class="ev-box">
+                        <span class="ev-label">期望收益 (EV):</span>
+                        <span class="ev-value" id="ev-value">-</span>
+                    </div>
+                    <div class="ev-box">
+                        <span class="ev-label">所需胜率:</span>
+                        <span class="ev-value" id="pot-odds">-</span>
+                    </div>
+                </div>
+            </article>
+
+            <article class="bet-suggestions-section" id="bet-suggestions-section">
+                <h3>💰 下注建议</h3>
+                <div id="bet-suggestions-container" role="list"></div>
+            </article>
+
+            <article class="reasoning-section">
+                <h3>💡 决策依据</h3>
+                <ul id="reasoning-list" role="list"></ul>
+            </article>
+        </section>
+
+        <div id="error" class="error hidden" role="alert" aria-live="assertive"></div>
+    </main>
+
+    <aside id="card-picker-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">选择卡牌</h3>
+                <button class="modal-close" onclick="closeCardPicker()" type="button" aria-label="关闭对话框">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="card-picker-suits" role="toolbar" aria-label="选择牌类">
+                    <button class="suit-btn" onclick="filterSuit('♠')" type="button" aria-label="筛选黑桃">♠ 黑桃</button>
+                    <button class="suit-btn" onclick="filterSuit('♥')" type="button" aria-label="筛选红心">♥ 红心</button>
+                    <button class="suit-btn" onclick="filterSuit('♦')" type="button" aria-label="筛选方块">♦ 方块</button>
+                    <button class="suit-btn" onclick="filterSuit('♣')" type="button" aria-label="筛选梅花">♣ 梅花</button>
+                    <button class="suit-btn" onclick="filterSuit('all')" type="button" aria-label="显示全部">全部</button>
+                </div>
+                <div class="card-picker-grid" id="card-picker-grid" role="grid" aria-label="卡牌选择器"></div>
+                <div class="modal-actions">
+                    <button class="btn-clear" onclick="clearSelectedCard()" type="button" aria-label="清除当前选择">清除</button>
+                    <button class="btn-cancel" onclick="closeCardPicker()" type="button" aria-label="取消选择">取消</button>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
